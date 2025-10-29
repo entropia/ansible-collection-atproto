@@ -1,0 +1,25 @@
+---
+namespace: entropia
+name: atproto
+version: 0.1.0
+readme: README.md
+description: Collection for roles to host atproto services
+tags: []
+
+# TODO: Docsite hosten?
+# https://ansible.readthedocs.io/projects/antsibull-docs/collection-docs/
+# documentation: http://docs.example.comk
+# TODO: Repo erstellen sobald der `knot` läuft.
+# repository: https://tangled.org/@entropia.de/ansible-collection-atproto
+# homepage: https://tangled.org/@entropia.de/ansible-collection-atproto
+# issues: https://tangled.org/@entropia.de/ansible-collection-atproto/issues
+
+authors:
+  - JC
+  - madonius
+license: ["AGPL-3.0-only"]
+
+dependencies:
+  "community.docker": ">=3.0.0,<5.0.0"
+
+build_ignore: []
