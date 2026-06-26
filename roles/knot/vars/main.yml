@@ -1,0 +1,4 @@
+---
+# Fixed by the prebuilt image's `git` user.
+knot_container_uid: 1000
+knot_container_gid: 1000

@@ -1,0 +1,28 @@
+---
+- name: Create directories
+  become: true
+  ansible.builtin.file:
+    path: "{{ item.path }}"
+    state: directory
+    owner: "{{ item.owner }}"
+    group: "{{ item.group }}"
+    mode: "0755"
+  loop:
+    - { path: "{{ knot_base_path }}", owner: root, group: root }
+    - { path: "{{ knot_keys_path }}", owner: root, group: root }
+    - { path: "{{ knot_repositories_path }}", owner: "{{ knot_container_uid }}", group: "{{ knot_container_gid }}" }
+    - { path: "{{ knot_server_path }}", owner: "{{ knot_container_uid }}", group: "{{ knot_container_gid }}" }
+
+- name: Launch knot
+  become: true
+  community.docker.docker_container:
+    name: "{{ knot_container_name }}"
+    image: "{{ knot_container_image_reference }}"
+    pull: true
+    volumes: "{{ knot_container_volumes }}"
+    ports: "{{ knot_container_ports }}"
+    env: "{{ knot_container_env }}"
+    labels: "{{ knot_container_labels }}"
+    restart_policy: unless-stopped
+    comparisons:
+      "*": strict

@@ -1,0 +1,29 @@
+---
+knot_version: "v1.15.0-alpha"
+knot_container_image_reference: "atcr.io/tangled.org/knot:{{ knot_version }}"
+knot_container_name: knot
+
+knot_base_path: /opt/knot
+knot_keys_path: "{{ knot_base_path }}/keys"
+knot_repositories_path: "{{ knot_base_path }}/repositories"
+knot_server_path: "{{ knot_base_path }}/server"
+
+knot_ssh_port: 2222
+knot_container_ports:
+  - "127.0.0.1:5555:5555"
+  - "[::1]:5555:5555"
+  - "{{ knot_ssh_port }}:22"
+knot_container_volumes:
+  - "{{ knot_keys_path }}:/etc/ssh/keys"
+  - "{{ knot_repositories_path }}:/home/git/repositories"
+  - "{{ knot_server_path }}:/app"
+
+knot_appview_endpoint: "https://tangled.org"
+knot_container_env:
+  KNOT_SERVER_HOSTNAME: "{{ knot_server_hostname }}"
+  KNOT_SERVER_OWNER: "{{ knot_server_owner }}"
+  APPVIEW_ENDPOINT: "{{ knot_appview_endpoint }}"
+  KNOT_SERVER_DB_PATH: "/app/knotserver.db"
+  KNOT_REPO_SCAN_PATH: "/home/git/repositories"
+  KNOT_SERVER_INTERNAL_LISTEN_ADDR: "localhost:5444"
+knot_container_labels: {}
