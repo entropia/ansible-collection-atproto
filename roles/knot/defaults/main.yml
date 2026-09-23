@@ -1,5 +1,5 @@
 ---
-knot_version: "v1.15.0-alpha"
+knot_version: "v1.16.1-alpha"
 knot_container_image_reference: "atcr.io/tangled.org/knot:{{ knot_version }}"
 knot_container_name: knot
 
