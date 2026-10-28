@@ -1,0 +1,46 @@
+---
+tranquil_pds_version: "0.10.0"
+tranquil_pds_container_image_reference: >-
+  {{
+    tranquil_pds_container_image_repository
+    + ':'
+    + tranquil_pds_container_image_tag | default('v' + tranquil_pds_version)
+  }}
+tranquil_pds_container_image_repository: >-
+  {{
+    (
+      container_registries[tranquil_pds_container_image_registry]
+      | default(tranquil_pds_container_image_registry)
+    )
+    + '/'
+    + tranquil_pds_container_image_namespace | default('')
+    + tranquil_pds_container_image_name
+  }}
+tranquil_pds_container_image_registry: "registry.cove.town"
+tranquil_pds_container_image_namespace: "tranquil.farm/"
+tranquil_pds_container_image_name: "tranquil-pds"
+tranquil_pds_container_name: tranquil-pds
+tranquil_pds_container_pull: missing
+
+tranquil_pds_user: tranquil-pds
+tranquil_pds_blobs_path: /opt/tranquil-pds/blobs
+
+tranquil_pds_db_port: 5432
+tranquil_pds_db_name: tranquil_pds
+tranquil_pds_db_user: tranquil_pds
+
+tranquil_pds_container_ports:
+  - "127.0.0.1:3000:3000"
+  - "[::1]:3000:3000"
+tranquil_pds_container_volumes:
+  - "{{ tranquil_pds_blobs_path }}:/var/lib/tranquil-pds/blobs"
+
+tranquil_pds_container_base_env:
+  PDS_HOSTNAME: "{{ tranquil_pds_hostname }}"
+  DATABASE_URL: >-
+    postgres://{{ tranquil_pds_db_user }}:{{ tranquil_pds_db_password }}@{{ tranquil_pds_db_host }}:{{ tranquil_pds_db_port }}/{{ tranquil_pds_db_name }}
+  JWT_SECRET: "{{ tranquil_pds_jwt_secret }}"
+  DPOP_SECRET: "{{ tranquil_pds_dpop_secret }}"
+  MASTER_KEY: "{{ tranquil_pds_master_key }}"
+tranquil_pds_container_env: {}
+tranquil_pds_container_labels: {}

@@ -1,0 +1,32 @@
+---
+- name: Create user
+  become: true
+  ansible.builtin.user:
+    name: "{{ tranquil_pds_user }}"
+    state: present
+    system: true
+  register: tranquil_pds_user_info
+
+- name: Create blob directory
+  become: true
+  ansible.builtin.file:
+    path: "{{ tranquil_pds_blobs_path }}"
+    state: directory
+    owner: "{{ tranquil_pds_user }}"
+    group: "{{ tranquil_pds_user }}"
+    mode: "0750"
+
+- name: Launch tranquil-pds
+  become: true
+  community.docker.docker_container:
+    name: "{{ tranquil_pds_container_name }}"
+    image: "{{ tranquil_pds_container_image_reference }}"
+    pull: "{{ tranquil_pds_container_pull }}"
+    user: "{{ tranquil_pds_user_info.uid }}:{{ tranquil_pds_user_info.group }}"
+    volumes: "{{ tranquil_pds_container_volumes }}"
+    ports: "{{ tranquil_pds_container_ports }}"
+    env: "{{ tranquil_pds_container_env_merged }}"
+    labels: "{{ tranquil_pds_container_labels }}"
+    restart_policy: unless-stopped
+    comparisons:
+      "*": strict

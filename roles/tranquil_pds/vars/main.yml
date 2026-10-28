@@ -1,0 +1,3 @@
+---
+tranquil_pds_container_env_merged: >-
+  {{ tranquil_pds_container_base_env | combine(tranquil_pds_container_env) }}
