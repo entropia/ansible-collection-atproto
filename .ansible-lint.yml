@@ -1,0 +1,8 @@
+---
+profile: safety
+skip_list:
+  - fqcn[action-core]
+  - name[play]
+  - name[template]
+  - no-tabs
+  - var-naming[no-role-prefix]

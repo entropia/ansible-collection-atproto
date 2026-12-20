@@ -1,0 +1,31 @@
+---
+name: Ansible CI
+on:
+  workflow_dispatch:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: ansible_collections/entropia/atproto
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    env:
+      ANSIBLE_COLLECTIONS_PATH: ${{ github.workspace }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: ansible_collections/entropia/atproto
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: false
+      - name: Install collections
+        run: uvx --python 3.12 --from 'ansible-core==2.20.*' ansible-galaxy collection install -p ${{ github.workspace }} community.docker
+      - name: Run ansible-lint
+        run: uvx --python 3.12 --with 'ansible-core==2.20.*' ansible-lint --offline roles
