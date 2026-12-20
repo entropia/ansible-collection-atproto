@@ -1,27 +1,35 @@
 ---
-- name: Create directories
+- name: Create user
+  become: true
+  ansible.builtin.user:
+    name: "{{ knot_user }}"
+    state: present
+    system: true
+  register: knot_user_info
+
+- name: Create data directories
   become: true
   ansible.builtin.file:
-    path: "{{ item.path }}"
+    path: "{{ item }}"
     state: directory
-    owner: "{{ item.owner }}"
-    group: "{{ item.group }}"
-    mode: "0755"
+    owner: "{{ knot_user }}"
+    group: "{{ knot_user }}"
+    mode: "0750"
   loop:
-    - { path: "{{ knot_base_path }}", owner: root, group: root }
-    - { path: "{{ knot_keys_path }}", owner: root, group: root }
-    - { path: "{{ knot_repositories_path }}", owner: "{{ knot_container_uid }}", group: "{{ knot_container_gid }}" }
-    - { path: "{{ knot_server_path }}", owner: "{{ knot_container_uid }}", group: "{{ knot_container_gid }}" }
+    - "{{ knot_data_path }}"
+    - "{{ knot_data_path }}/repos"
+    - "{{ knot_data_path }}/lfs"
 
 - name: Launch knot
   become: true
   community.docker.docker_container:
     name: "{{ knot_container_name }}"
     image: "{{ knot_container_image_reference }}"
-    pull: true
+    pull: "{{ knot_container_pull }}"
+    user: "{{ knot_user_info.uid }}:{{ knot_user_info.group }}"
     volumes: "{{ knot_container_volumes }}"
     ports: "{{ knot_container_ports }}"
-    env: "{{ knot_container_env }}"
+    env: "{{ knot_container_env_merged }}"
     labels: "{{ knot_container_labels }}"
     restart_policy: unless-stopped
     comparisons:

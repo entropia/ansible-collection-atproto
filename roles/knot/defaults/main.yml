@@ -1,29 +1,50 @@
 ---
-knot_version: "v1.16.1-alpha"
-knot_container_image_reference: "atcr.io/tangled.org/knot:{{ knot_version }}"
+knot_version: "1.20.2"
+knot_container_image_reference: >-
+  {{
+    knot_container_image_repository
+    + ':'
+    + knot_container_image_tag | default('v' + knot_version)
+  }}
+knot_container_image_repository: >-
+  {{
+    (
+      container_registries[knot_container_image_registry]
+      | default(knot_container_image_registry)
+    )
+    + '/'
+    + knot_container_image_namespace | default('')
+    + knot_container_image_name
+  }}
+knot_container_image_registry: "atcr.io"
+knot_container_image_namespace: "tangled.org/"
+knot_container_image_name: "knot"
 knot_container_name: knot
+knot_container_pull: missing
 
+knot_user: knot
 knot_base_path: /opt/knot
-knot_keys_path: "{{ knot_base_path }}/keys"
-knot_repositories_path: "{{ knot_base_path }}/repositories"
-knot_server_path: "{{ knot_base_path }}/server"
+knot_data_path: "{{ knot_base_path }}/data"
 
 knot_ssh_port: 2222
 knot_container_ports:
   - "127.0.0.1:5555:5555"
   - "[::1]:5555:5555"
-  - "{{ knot_ssh_port }}:22"
+  - "{{ knot_ssh_port }}:2222"
 knot_container_volumes:
-  - "{{ knot_keys_path }}:/etc/ssh/keys"
-  - "{{ knot_repositories_path }}:/home/git/repositories"
-  - "{{ knot_server_path }}:/app"
+  - "{{ knot_data_path }}:/data"
 
-knot_appview_endpoint: "https://tangled.org"
-knot_container_env:
-  KNOT_SERVER_HOSTNAME: "{{ knot_server_hostname }}"
-  KNOT_SERVER_OWNER: "{{ knot_server_owner }}"
-  APPVIEW_ENDPOINT: "{{ knot_appview_endpoint }}"
-  KNOT_SERVER_DB_PATH: "/app/knotserver.db"
-  KNOT_REPO_SCAN_PATH: "/home/git/repositories"
-  KNOT_SERVER_INTERNAL_LISTEN_ADDR: "localhost:5444"
+knot_plc_directory: "https://plc.directory"
+knot_container_base_env:
+  KNOT_HOSTNAME: "{{ knot_server_hostname }}"
+  KNOT_ADMINS: "{{ knot_server_owner }}"
+  KNOT_CONTACT_EMAIL: "{{ knot_contact_email }}"
+  KNOT_PLC_DIRECTORY: "{{ knot_plc_directory }}"
+  KNOT_MASTER_KEY_ENV: KNOT_MASTER_KEY
+  KNOT_MASTER_KEY: "{{ knot_master_key }}"
+  KNOT_SCAN_PATH: /data/repos
+  KNOT_LFS_STORE_PATH: /data/lfs
+  KNOT_SEALED_KEY_FILE: /data/sealed-keys
+  KNOT_SSH_HOST_KEY_FILE: /data/ssh_host_key
+knot_container_env: {}
 knot_container_labels: {}
