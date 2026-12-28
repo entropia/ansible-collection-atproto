@@ -1,0 +1,14 @@
+[project]
+name = "ansible-collection-atproto"
+version = "0" # see galaxy.yml
+requires-python = ">=3.13"
+dependencies = []
+
+[dependency-groups]
+dev = [
+  "ansible==15.*",
+  "ansible-lint",
+]
+
+[tool.uv]
+package = false

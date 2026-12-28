@@ -23,9 +23,5 @@ jobs:
         with:
           path: ansible_collections/entropia/atproto
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
-        with:
-          enable-cache: false
-      - name: Install collections
-        run: uvx --python 3.12 --from 'ansible-core==2.20.*' ansible-galaxy collection install -p ${{ github.workspace }} community.docker
       - name: Run ansible-lint
-        run: uvx --python 3.12 --with 'ansible-core==2.20.*' ansible-lint --offline roles
+        run: uv run --locked ansible-lint --offline roles
